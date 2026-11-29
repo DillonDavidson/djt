@@ -32,3 +32,7 @@ Options:
 `, os.Args[0],
 	)
 }
+
+func printVersion() {
+	fmt.Println("ajt version 1.0.0")
+}

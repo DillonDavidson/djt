@@ -27,7 +27,7 @@ func shiftCmd(args []string) error {
 	case "ass":
 		return shift(ASS)
 	default:
-		return fmt.Errorf("'%s' is not a valid extension", os.Args[2])
+		return fmt.Errorf("'%s' is not a valid extension", args[0])
 	}
 }
 
@@ -67,21 +67,27 @@ func shiftSubtitleFile(name string, subType SubtitleType, startDelta, endDelta f
 	if err != nil {
 		return err
 	}
-	defer in.Close()
 
 	tempName := name + ".temp"
 
 	out, err := os.Create(tempName)
 	if err != nil {
+		in.Close()
 		return err
 	}
-	defer out.Close()
 
-	if err := shiftLines(in, out, subType, startDelta, endDelta); err != nil {
-		return err
+	shiftErr := shiftLines(in, out, subType, startDelta, endDelta)
+	in.Close()
+	if closeErr := out.Close(); shiftErr == nil {
+		shiftErr = closeErr
+	}
+	if shiftErr != nil {
+		os.Remove(tempName)
+		return shiftErr
 	}
 
 	if err := os.Remove(name); err != nil {
+		os.Remove(tempName)
 		return err
 	}
 
@@ -111,7 +117,9 @@ func shiftLines(in *os.File, out *os.File, subType SubtitleType, startDelta, end
 		}
 	}
 
-	writer.Flush()
+	if err := writer.Flush(); err != nil {
+		return err
+	}
 	return scanner.Err()
 }
 

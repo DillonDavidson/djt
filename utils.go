@@ -30,6 +30,9 @@ func findFiles(ext string) ([]string, error) {
 	var files []string
 
 	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
 		name := entry.Name()
 		if strings.HasSuffix(name, ext) {
 			files = append(files, name)
@@ -189,7 +192,7 @@ func checkBatchSafety(files []string) error {
 		signature := []string{}
 		for _, t := range info.Tracks {
 			props := parseProperties(t.Properties)
-			signature = append(signature, t.Type+"|"+props.TrackName)
+			signature = append(signature, fmt.Sprintf("%d|%s|%s|%s", t.ID, t.Type, props.Language, props.TrackName))
 		}
 
 		if reference == nil {

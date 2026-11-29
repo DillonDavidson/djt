@@ -158,13 +158,11 @@ func extractSubs(file, internalSubs string, trackNumber int, dryRun bool) error 
 
 	cmd := exec.Command("ffmpeg", "-y", "-i", file, "-map", mapArg, internalSubs)
 	if err := cmd.Run(); err != nil {
-		log.Printf("failed to extract subtitle for %s: %v", file, err)
-		return nil
+		return fmt.Errorf("failed to extract subtitle for %s: %w", file, err)
 	}
 
 	if !fileExists(internalSubs) {
-		log.Printf("extraction seemingly succeeded but file '%s' does not exist", internalSubs)
-		return nil
+		return fmt.Errorf("extraction seemingly succeeded but file %q does not exist", internalSubs)
 	}
 
 	fmt.Printf("successfully extracted: %s\n", internalSubs)
@@ -184,7 +182,7 @@ func align(externalSubs string, baseName string, dryRun, verbose bool) error {
 	}
 
 	baseNameExt := baseName + extension
-	baseNameTemp := "./" + baseName + "temp" + extension
+	baseNameTemp := baseName + "temp" + extension
 
 	if dryRun {
 		fmt.Println("alass-cli", externalSubs, baseNameExt, baseNameTemp)

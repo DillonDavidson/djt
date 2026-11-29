@@ -1,18 +1,20 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 )
 
 const (
-	PAD float32 = 0.2
+	PAD float64 = 0.2
 )
 
 type Segment struct {
@@ -20,7 +22,7 @@ type Segment struct {
 }
 
 func condenseCmd() error {
-	mkvFiles, err := findFiles("mkv")
+	mkvFiles, err := findFiles(".mkv")
 	if err != nil {
 		return err
 	}
@@ -55,15 +57,21 @@ func condense(file string) {
 		fmt.Printf("warning: skipping %q: %v\n", file, err)
 		return
 	}
-
-	if err := shiftSubtitleFile(tempFile, SRT, -PAD, PAD); err != nil {
-		fmt.Println(err)
-		return
-	}
+	defer clearTempFile(tempFile)
 
 	segments, err := srtToSegments(tempFile)
 	if err != nil {
 		fmt.Println(err)
+		return
+	}
+
+	for i := range segments {
+		segments[i].Start = max(0, segments[i].Start-PAD)
+		segments[i].End += PAD
+	}
+	segments = mergeSegments(segments)
+	if len(segments) == 0 {
+		fmt.Printf("warning: skipping %q: no subtitle segments found\n", file)
 		return
 	}
 
@@ -73,8 +81,32 @@ func condense(file string) {
 		fmt.Printf("warning: skipping %q: %v\n", file, err)
 		return
 	}
+}
 
-	clearTempFile(tempFile)
+func mergeSegments(segments []Segment) []Segment {
+	if len(segments) == 0 {
+		return nil
+	}
+
+	slices.SortFunc(segments, func(a, b Segment) int {
+		if a.Start != b.Start {
+			return cmp.Compare(a.Start, b.Start)
+		}
+		return cmp.Compare(a.End, b.End)
+	})
+
+	merged := []Segment{segments[0]}
+	for _, seg := range segments[1:] {
+		last := &merged[len(merged)-1]
+		if seg.Start <= last.End {
+			if seg.End > last.End {
+				last.End = seg.End
+			}
+		} else {
+			merged = append(merged, seg)
+		}
+	}
+	return merged
 }
 
 func clearTempFile(file string) {

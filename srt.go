@@ -8,19 +8,18 @@ import (
 )
 
 func processSRTLine(line string, writer *bufio.Writer, startDelta, endDelta float32) error {
-	if !strings.Contains(line, "-->") {
+	parts := strings.Split(line, " --> ")
+	if len(parts) != 2 {
 		fmt.Fprintln(writer, line)
 		return nil
 	}
 
-	parts := strings.Split(line, " --> ")
-
-	newStart, err := shiftTime(parts[0], startDelta, SRT)
+	newStart, err := shiftTime(strings.TrimSpace(parts[0]), startDelta, SRT)
 	if err != nil {
 		return err
 	}
 
-	newEnd, err := shiftTime(parts[1], endDelta, SRT)
+	newEnd, err := shiftTime(strings.TrimSpace(parts[1]), endDelta, SRT)
 	if err != nil {
 		return err
 	}

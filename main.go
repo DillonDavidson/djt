@@ -26,8 +26,10 @@ func main() {
 		err = audioDropCmd()
 	case "condense":
 		err = condenseCmd()
+	case "version":
+		printVersion()
 	case "help":
-		fallthrough
+		printUsage()
 	default:
 		printUsage()
 	}
