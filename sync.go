@@ -90,7 +90,7 @@ func synchronize(files []string, trackNumber int, dryRun, verbose bool) error {
 			return err
 		}
 
-		_, err = exec.LookPath("alass-cli")
+		_, err = exec.LookPath("alass")
 		if err != nil {
 			return err
 		}
@@ -171,7 +171,7 @@ func extractSubs(file, internalSubs string, trackNumber int, dryRun bool) error 
 
 func align(externalSubs string, baseName string, dryRun, verbose bool) error {
 	/*
-		alass-cli "$output_sub" "${basename}.ass" "${basename}temp.ass"
+		alass "$output_sub" "${basename}.ass" "${basename}temp.ass"
 		rm "${basename}.ass"
 		mv "${basename}temp.ass" "${basename}.ass"
 	*/
@@ -185,13 +185,13 @@ func align(externalSubs string, baseName string, dryRun, verbose bool) error {
 	baseNameTemp := baseName + "temp" + extension
 
 	if dryRun {
-		fmt.Println("alass-cli", externalSubs, baseNameExt, baseNameTemp)
+		fmt.Println("alass", externalSubs, baseNameExt, baseNameTemp)
 		fmt.Println("rm", baseNameExt)
 		fmt.Println("mv", baseNameTemp, baseNameExt)
 		return nil
 	}
 
-	cmd := exec.Command("alass-cli", externalSubs, baseNameExt, baseNameTemp)
+	cmd := exec.Command("alass", externalSubs, baseNameExt, baseNameTemp)
 	if verbose {
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
@@ -201,7 +201,7 @@ func align(externalSubs string, baseName string, dryRun, verbose bool) error {
 	}
 
 	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("alass-cli failed: %w", err)
+		return fmt.Errorf("alass failed: %w", err)
 	}
 
 	if err := os.Remove(baseNameExt); err != nil {
