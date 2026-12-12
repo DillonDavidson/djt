@@ -49,7 +49,7 @@ func renameCmd(args []string) error {
 		// Stage through temporary names so renumbering cannot clobber existing files.
 		staged := make([]renamePair, 0, len(pairs))
 		for i, p := range pairs {
-			tmp := fmt.Sprintf(".ajt_rename_%d_%s", i, p.from)
+			tmp := fmt.Sprintf(".djt_rename_%d_%s", i, p.from)
 			if err := os.Rename(p.from, tmp); err != nil {
 				return err
 			}

@@ -1,6 +1,6 @@
-# ajt
+# djt
 
-Another Japanese Tool - A small CLI tool for AJATT
+Dillon's Japanese Tool - A small CLI tool for AJATT
 
 A collection of handy scripts I put together for managing Japanese media and subtitles more easily.
 
@@ -23,12 +23,12 @@ This CLI combines several tasks I frequently do into one convenient tool.
 ## Building
 
 ```bash
-git clone https://github.com/DillonDavidson/ajt
-cd ajt
+git clone https://github.com/DillonDavidson/djt
+cd djt
 go install
-ajt -help
+djt -help
 ```
 
 ## License
 
-ajt is licensed under the GNU GPL Version 3 license. See [LICENSE](https://github.com/DillonDavidson/ajt/blob/master/LICENSE) for more information.
+djt is licensed under the GNU GPL Version 3 license. See [LICENSE](https://github.com/DillonDavidson/djt/blob/master/LICENSE) for more information.

@@ -7,7 +7,7 @@ import (
 
 func printUsage() {
 	fmt.Printf(
-		`ajt - Utilities for managing video and subtitles files for AJATTing
+		`djt - Dillon's Japanese Tools for managing video and subtitles files for AJATTing
 
 Usage:
 	%s <command> [options]
@@ -34,5 +34,5 @@ Options:
 }
 
 func printVersion() {
-	fmt.Println("ajt version 1.0.0")
+	fmt.Println("djt version 1.0.0")
 }
